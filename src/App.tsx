@@ -43,6 +43,106 @@ function Portfolio() { const [filter,setFilter]=useState('Todos'); const types=[
 function Team() { return <Layout><PageHero eyebrow="A NOSSA EQUIPA" title={<>Competências diferentes.<br/><em>Uma visão partilhada.</em></>} text="Uma estrutura multidisciplinar que reúne estratégia, tecnologia, criatividade e acompanhamento."/><section className="section"><div className="container"><div className="team-grid">{team.map((m,i)=><article className="team-card" key={m.role}><div className="team-avatar"><span>{m.initials}</span><small>0{i+1}</small></div><h3>{m.role}</h3><p>{m.text}</p></article>)}</div><p className="demo-note inline-note">Estrutura organizacional ilustrativa. Não são apresentados dados pessoais de colaboradores.</p></div></section></Layout> }
 function Contact() { const [form,setForm]=useState({name:'',email:'',phone:'',service:'',message:''}); const [status,setStatus]=useState(''); const [busy,setBusy]=useState(false); const change=(e:React.ChangeEvent<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>)=>setForm({...form,[e.target.name]:e.target.value}); async function submit(e:React.FormEvent){e.preventDefault();setStatus('');if(!supabase){setStatus('A recepção online ainda não está activa. Configure o Supabase para enviar o pedido. Pode contactar-nos por telefone ou WhatsApp.');return}setBusy(true);const {error}=await supabase.from('contact_requests').insert([{name:form.name,email:form.email,phone:form.phone,service:form.service,message:form.message}]);setBusy(false);if(error){setStatus('Não foi possível enviar neste momento. Tente novamente ou contacte-nos por telefone.')}else{setStatus('Pedido enviado com sucesso. A nossa equipa entrará em contacto.');setForm({name:'',email:'',phone:'',service:'',message:''})}} return <Layout><PageHero eyebrow="CONTACTOS" title={<>Vamos transformar<br/><em>a sua ideia.</em></>} text="Partilhe o seu desafio connosco. A nossa equipa está disponível para conversar sobre a solução ideal."/><section className="section"><div className="container contact-grid"><div className="contact-details"><span className="eyebrow">FALE CONNOSCO</span><h2>Estamos a um passo de começar.</h2><p>Escolha o canal mais conveniente ou envie-nos uma mensagem através do formulário.</p><div className="contact-item"><span><Phone/></span><div><small>Telefone / WhatsApp</small><b>+244 925 805 065</b></div></div><div className="contact-item"><span><Mail/></span><div><small>Email</small><b>contacto@nexora-tech.example</b></div></div><div className="contact-item"><span><MapPin/></span><div><small>Localização</small><b>Maianga, Luanda, Angola</b></div></div><a className="btn btn-outline whatsapp-link" href="https://wa.me/244925805065" target="_blank" rel="noreferrer">Conversar pelo WhatsApp <ArrowUpRight size={16}/></a></div><form className="contact-form" onSubmit={submit}><h3>Envie o seu pedido</h3><p>Os campos assinalados são de preenchimento obrigatório.</p><label>Nome completo<input required name="name" value={form.name} onChange={change} placeholder="Como se chama?"/></label><div className="form-row"><label>Email<input required type="email" name="email" value={form.email} onChange={change} placeholder="nome@empresa.com"/></label><label>Telefone<input name="phone" value={form.phone} onChange={change} placeholder="+244 ..."/></label></div><label>Serviço pretendido<select required name="service" value={form.service} onChange={change}><option value="">Seleccione um serviço</option>{services.map(s=><option key={s.title}>{s.title}</option>)}<option>Outro / Consultoria</option></select></label><label>Conte-nos sobre o projecto<textarea required rows={5} name="message" value={form.message} onChange={change} placeholder="Descreva brevemente o que precisa..."/></label><button className="btn" disabled={busy}>{busy?'A enviar...':'Enviar pedido'} <Send size={16}/></button>{status&&<p className="form-status" role="status">{status}</p>}{!isSupabaseConfigured&&<small className="form-hint">Modo de configuração: o formulário será activado após ligar o projecto ao Supabase.</small>}</form></div></section></Layout> }
 function AdminLogin() { const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [error,setError]=useState('');const [loading,setLoading]=useState(false);const navigate=useNavigate();async function login(e:React.FormEvent){e.preventDefault();if(!supabase){setError('Configure as variáveis do Supabase para activar a autenticação.');return}setLoading(true);const {error}=await supabase.auth.signInWithPassword({email,password});setLoading(false);if(error)setError('Credenciais inválidas ou acesso não autorizado.');else navigate('/admin/dashboard')}return <div className="admin-page"><Link to="/" className="admin-back">← Voltar ao website</Link><form className="login-card" onSubmit={login}><Brand/><div className="login-icon"><LockKeyhole/></div><h1>Painel administrativo</h1><p>Acesso reservado à equipa autorizada da Nexora.</p><label>Email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="admin@empresa.com"/></label><label>Palavra-passe<input type="password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="A sua palavra-passe"/></label><button className="btn" disabled={loading}>{loading?'A autenticar...':'Entrar'} <ArrowRight size={16}/></button>{error&&<p className="form-status">{error}</p>}{!isSupabaseConfigured&&<small className="form-hint">Área desactivada até configurar o Supabase e criar um utilizador autorizado.</small>}</form></div> }
-function AdminDashboard() { const [user,setUser]=useState('');const [count,setCount]=useState(0);const [requests,setRequests]=useState<{id:number;name:string;email:string;service:string;created_at:string}[]>([]);const navigate=useNavigate();useEffect(()=>{if(!supabase){navigate('/admin');return}let active=true;supabase.auth.getUser().then(async({data})=>{if(!active)return;if(!data.user){navigate('/admin');return}const {data:admin}=await supabase.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();if(!active)return;if(!admin){await supabase.auth.signOut();navigate('/admin')}else setUser(data.user.email||'Administrador')});supabase.from('contact_requests').select('id,name,email,service,created_at').order('created_at',{ascending:false}).then(({data})=>{if(active&&data){setRequests(data);setCount(data.length)}});return()=>{active=false}},[navigate]);async function logout(){await supabase?.auth.signOut();navigate('/admin')}return <div className="dashboard"><aside className="dash-sidebar"><Brand/><span className="dash-label">GESTÃO</span><div className="dash-nav"><span className="selected"><LayoutDashboard size={17}/> Visão geral</span></div><button className="dash-logout" onClick={logout}><LogOut size={16}/> Terminar sessão</button></aside><main className="dash-main"><div className="dash-top"><div><small>PAINEL ADMINISTRATIVO</small><h1>Visão geral</h1></div><span>{user}</span></div><div className="dash-cards"><article><Mail/><small>Pedidos recebidos</small><b>{count}</b></article><article><BriefcaseBusiness/><small>Serviços publicados</small><b>{services.length}</b></article><article><Users/><small>Departamentos</small><b>{team.length}</b></article></div><section className="requests-table"><h2>Pedidos de contacto recentes</h2>{requests.length===0?<p>Ainda não existem pedidos registados.</p>:<div className="table-scroll"><table><thead><tr><th>Nome</th><th>Email</th><th>Serviço</th><th>Data</th></tr></thead><tbody>{requests.map(r=><tr key={r.id}><td>{r.name}</td><td>{r.email}</td><td>{r.service}</td><td>{new Date(r.created_at).toLocaleDateString('pt-PT')}</td></tr>)}</tbody></table></div>}</section><p className="form-hint">Esta primeira versão permite autenticação e consulta de pedidos. A gestão de conteúdos e permissões pode ser expandida na próxima etapa.</p></main></div> }
+type AdminTab = 'overview' | 'requests' | 'services' | 'projects'
+type RequestRow = {id:number;name:string;email:string;phone:string|null;service:string;message:string;status:string;created_at:string}
+type ServiceRow = {id:string;title:string;description:string;active:boolean;sort_order:number}
+type ProjectRow = {id:string;title:string;category:string;description:string;active:boolean;sort_order:number}
+function AdminDashboard() {
+  const [user,setUser]=useState('')
+  const [tab,setTab]=useState<AdminTab>('overview')
+  const [requests,setRequests]=useState<RequestRow[]>([])
+  const [serviceRows,setServiceRows]=useState<ServiceRow[]>([])
+  const [projectRows,setProjectRows]=useState<ProjectRow[]>([])
+  const [loading,setLoading]=useState(true)
+  const [message,setMessage]=useState('')
+  const [editing,setEditing]=useState<string|null>(null)
+  const [title,setTitle]=useState('')
+  const [description,setDescription]=useState('')
+  const [category,setCategory]=useState('Websites')
+  const navigate=useNavigate()
+  async function loadData(){
+    if(!supabase)return
+    setLoading(true)
+    const [r,s,p]=await Promise.all([
+      supabase.from('contact_requests').select('*').order('created_at',{ascending:false}),
+      supabase.from('services').select('*').order('sort_order'),
+      supabase.from('projects').select('*').order('sort_order')
+    ])
+    if(r.error||s.error||p.error)setMessage('Não foi possível carregar todos os dados. Confirme se executou o schema.sql no Supabase.')
+    setRequests((r.data||[]) as RequestRow[])
+    setServiceRows((s.data||[]) as ServiceRow[])
+    setProjectRows((p.data||[]) as ProjectRow[])
+    setLoading(false)
+  }
+  useEffect(()=>{
+    if(!supabase){navigate('/admin');return}
+    let active=true
+    supabase.auth.getUser().then(async({data})=>{
+      if(!active)return
+      if(!data.user){navigate('/admin');return}
+      const {data:admin}=await supabase.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle()
+      if(!active)return
+      if(!admin){await supabase.auth.signOut();navigate('/admin')}
+      else {setUser(data.user.email||'Administrador');void loadData()}
+    })
+    return()=>{active=false}
+  },[navigate])
+  async function logout(){await supabase?.auth.signOut();navigate('/admin')}
+  async function updateRequest(id:number,status:string){
+    if(!supabase)return
+    const {error}=await supabase.from('contact_requests').update({status}).eq('id',id)
+    setMessage(error?'Não foi possível actualizar o pedido.':'Estado do pedido actualizado.')
+    if(!error)await loadData()
+  }
+  async function deleteRequest(id:number){
+    if(!supabase||!window.confirm('Eliminar definitivamente este pedido?'))return
+    const {error}=await supabase.from('contact_requests').delete().eq('id',id)
+    setMessage(error?'Não foi possível eliminar o pedido.':'Pedido eliminado.')
+    if(!error)await loadData()
+  }
+  function beginEdit(row?:ServiceRow|ProjectRow){
+    setEditing(row?.id||'new');setTitle(row?.title||'');setDescription(row?.description||'')
+    if(row&&'category'in row)setCategory(row.category)
+  }
+  async function saveCatalog(kind:'services'|'projects'){
+    if(!supabase||!title.trim()||!description.trim())return
+    const payload=kind==='services'
+      ? {title:title.trim(),description:description.trim(),active:true,sort_order:editing==='new'?serviceRows.length+1:serviceRows.find(x=>x.id===editing)?.sort_order||1}
+      : {title:title.trim(),description:description.trim(),category,active:true,sort_order:editing==='new'?projectRows.length+1:projectRows.find(x=>x.id===editing)?.sort_order||1}
+    const query=editing==='new'?supabase.from(kind).insert(payload):supabase.from(kind).update(payload).eq('id',editing)
+    const {error}=await query
+    setMessage(error?'Não foi possível guardar. Verifique as permissões e os campos.':'Registo guardado com sucesso.')
+    setEditing(null);setTitle('');setDescription('')
+    if(!error)await loadData()
+  }
+  async function toggleCatalog(kind:'services'|'projects',id:string,active:boolean){
+    if(!supabase)return
+    const {error}=await supabase.from(kind).update({active:!active}).eq('id',id)
+    setMessage(error?'Não foi possível alterar o estado.':'Estado actualizado.')
+    if(!error)await loadData()
+  }
+  async function removeCatalog(kind:'services'|'projects',id:string){
+    if(!supabase||!window.confirm('Eliminar este registo?'))return
+    const {error}=await supabase.from(kind).delete().eq('id',id)
+    setMessage(error?'Não foi possível eliminar.':'Registo eliminado.')
+    if(!error)await loadData()
+  }
+  const navItems:[AdminTab,string][]=[['overview','Visão geral'],['requests','Pedidos de contacto'],['services','Serviços'],['projects','Portefólio']]
+  return <div className="dashboard">
+    <aside className="dash-sidebar"><Brand/><span className="dash-label">GESTÃO DO WEBSITE</span><div className="dash-nav">{navItems.map(([key,label])=><button key={key} className={tab===key?'selected':''} onClick={()=>{setTab(key);setMessage('')}}>{key==='overview'?<LayoutDashboard size={17}/>:key==='requests'?<Mail size={17}/>:key==='services'?<BriefcaseBusiness size={17}/>:<Monitor size={17}/>} {label}</button>)}</div><button className="dash-logout" onClick={logout}><LogOut size={16}/> Terminar sessão</button></aside>
+    <main className="dash-main">
+      <div className="dash-top"><div><small>PAINEL ADMINISTRATIVO</small><h1>{navItems.find(x=>x[0]===tab)?.[1]}</h1></div><span>{user}</span></div>
+      {message&&<p className="admin-message" role="status">{message}</p>}
+      {loading?<p>A carregar dados...</p>:null}
+      {tab==='overview'&&<><div className="dash-cards"><article><Mail/><small>Pedidos recebidos</small><b>{requests.length}</b></article><article><BriefcaseBusiness/><small>Serviços registados</small><b>{serviceRows.length}</b></article><article><Monitor/><small>Projectos registados</small><b>{projectRows.length}</b></article></div><section className="requests-table"><h2>Pedidos recentes</h2>{requests.slice(0,5).length===0?<p>Ainda não existem pedidos registados.</p>:<div className="table-scroll"><table><thead><tr><th>Nome</th><th>Email</th><th>Serviço</th><th>Estado</th><th>Data</th></tr></thead><tbody>{requests.slice(0,5).map(r=><tr key={r.id}><td>{r.name}</td><td>{r.email}</td><td>{r.service}</td><td>{r.status}</td><td>{new Date(r.created_at).toLocaleDateString('pt-PT')}</td></tr>)}</tbody></table></div>}</section></>}
+      {tab==='requests'&&<section className="requests-table"><h2>Gestão de pedidos de contacto</h2>{requests.length===0?<p>Não existem pedidos.</p>:<div className="table-scroll"><table><thead><tr><th>Contacto</th><th>Serviço / mensagem</th><th>Estado</th><th>Recebido</th><th>Acções</th></tr></thead><tbody>{requests.map(r=><tr key={r.id}><td><b>{r.name}</b><br/>{r.email}<br/>{r.phone||'Sem telefone'}</td><td><b>{r.service}</b><br/><span className="request-message">{r.message}</span></td><td><select value={r.status} onChange={e=>void updateRequest(r.id,e.target.value)}><option value="novo">Novo</option><option value="em_analise">Em análise</option><option value="respondido">Respondido</option><option value="arquivado">Arquivado</option></select></td><td>{new Date(r.created_at).toLocaleString('pt-PT')}</td><td><button className="danger-action" onClick={()=>void deleteRequest(r.id)}>Eliminar</button></td></tr>)}</tbody></table></div>}</section>}
+      {(tab==='services'||tab==='projects')&&<section className="requests-table"><div className="admin-section-head"><h2>{tab==='services'?'Serviços publicados':'Projectos do portefólio'}</h2><button className="btn btn-small" onClick={()=>beginEdit()}>+ Adicionar</button></div>
+        {editing!==null&&<form className="catalog-form" onSubmit={e=>{e.preventDefault();void saveCatalog(tab)}}><h3>{editing==='new'?'Novo registo':'Editar registo'}</h3><label>Nome / título<input required value={title} onChange={e=>setTitle(e.target.value)}/></label>{tab==='projects'&&<label>Categoria<select value={category} onChange={e=>setCategory(e.target.value)}><option>Websites</option><option>E-commerce</option><option>Sistemas</option><option>Aplicações</option><option>Marketing</option></select></label>}<label>Descrição<textarea required rows={3} value={description} onChange={e=>setDescription(e.target.value)}/></label><div className="admin-form-actions"><button className="btn btn-small" type="submit">Guardar</button><button className="filter" type="button" onClick={()=>setEditing(null)}>Cancelar</button></div></form>}
+        <div className="admin-catalog-list">{(tab==='services'?serviceRows:projectRows).map(row=><article className="admin-catalog-item" key={row.id}><div><b>{row.title}</b><p>{row.description}</p><small>{tab==='projects'?(row as ProjectRow).category:'Serviço'} · {row.active?'Publicado':'Oculto'}</small></div><div className="admin-item-actions"><button onClick={()=>beginEdit(row)}>Editar</button><button onClick={()=>void toggleCatalog(tab,row.id,row.active)}>{row.active?'Ocultar':'Publicar'}</button><button className="danger-action" onClick={()=>void removeCatalog(tab,row.id)}>Eliminar</button></div></article>)}</div>
+      </section>}
+      <p className="form-hint">As alterações ficam guardadas no Supabase. Para que os registos sejam apresentados nas páginas públicas, a base de dados e o website devem estar configurados com o mesmo projecto.</p>
+    </main>
+  </div>
+}
 function NotFound(){return <Layout><div className="not-found"><span>404</span><h1>Página não encontrada</h1><Link className="btn" to="/">Voltar ao início <ArrowRight/></Link></div></Layout>}
 export default function App(){return <Routes><Route path="/" element={<Home/>}/><Route path="/sobre" element={<About/>}/><Route path="/servicos" element={<Services/>}/><Route path="/portfolio" element={<Portfolio/>}/><Route path="/equipa" element={<Team/>}/><Route path="/contactos" element={<Contact/>}/><Route path="/admin" element={<AdminLogin/>}/><Route path="/admin/dashboard" element={<AdminDashboard/>}/><Route path="*" element={<NotFound/>}/></Routes>}
