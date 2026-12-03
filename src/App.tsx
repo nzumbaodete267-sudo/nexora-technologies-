@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Menu, X, Code2, ShoppingCart, Smartphone, Layers3, Megaphone, Palette, Headset, Mail, MapPin, Phone, Send, Sparkles, Monitor, ShieldCheck, Zap, Users, BriefcaseBusiness, LayoutDashboard, LogOut, LockKeyhole } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 
