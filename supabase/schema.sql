@@ -1,5 +1,5 @@
--- Nexora Technologies: schema inicial para Supabase
--- Execute no SQL Editor do projecto Supabase.
+-- Nexora Technologies: esquema Supabase
+-- Execute este ficheiro no SQL Editor do projecto Supabase.
 create extension if not exists pgcrypto;
 
 create table if not exists public.admin_users (
@@ -7,21 +7,12 @@ create table if not exists public.admin_users (
   created_at timestamptz not null default now()
 );
 alter table public.admin_users enable row level security;
-
--- Um utilizador autenticado só consegue consultar o seu próprio registo de administrador.
 drop policy if exists "Admins can read own admin record" on public.admin_users;
-create policy "Admins can read own admin record"
-on public.admin_users for select
-to authenticated
-using (user_id = auth.uid());
+create policy "Admins can read own admin record" on public.admin_users
+for select to authenticated using (user_id = auth.uid());
 
 create or replace function public.is_nexora_admin()
-returns boolean
-language sql
-security definer
-set search_path = public
-stable
-as $$
+returns boolean language sql security definer set search_path = public stable as $$
   select exists (select 1 from public.admin_users where user_id = auth.uid());
 $$;
 grant execute on function public.is_nexora_admin() to authenticated;
@@ -37,40 +28,58 @@ create table if not exists public.contact_requests (
   created_at timestamptz not null default now()
 );
 alter table public.contact_requests enable row level security;
-
 drop policy if exists "Public can submit contact requests" on public.contact_requests;
-create policy "Public can submit contact requests"
-on public.contact_requests for insert
-to anon, authenticated
-with check (
-  length(trim(name)) > 1 and
-  length(trim(email)) > 3 and
-  length(trim(message)) > 5
+create policy "Public can submit contact requests" on public.contact_requests
+for insert to anon, authenticated with check (
+  length(trim(name)) > 1 and length(trim(email)) > 3 and length(trim(message)) > 5
 );
-
-drop policy if exists "Authenticated staff can read requests" on public.contact_requests;
-drop policy if exists "Authenticated staff can update requests" on public.contact_requests;
-drop policy if exists "Authenticated staff can delete requests" on public.contact_requests;
 drop policy if exists "Nexora admins can read requests" on public.contact_requests;
-create policy "Nexora admins can read requests"
-on public.contact_requests for select
-to authenticated
-using (public.is_nexora_admin());
+create policy "Nexora admins can read requests" on public.contact_requests
+for select to authenticated using (public.is_nexora_admin());
+drop policy if exists "Nexora admins can update requests" on public.contact_requests;
+create policy "Nexora admins can update requests" on public.contact_requests
+for update to authenticated using (public.is_nexora_admin()) with check (public.is_nexora_admin());
+drop policy if exists "Nexora admins can delete requests" on public.contact_requests;
+create policy "Nexora admins can delete requests" on public.contact_requests
+for delete to authenticated using (public.is_nexora_admin());
 
-create policy "Nexora admins can update requests"
-on public.contact_requests for update
-to authenticated
-using (public.is_nexora_admin())
-with check (public.is_nexora_admin());
+create table if not exists public.services (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  description text not null,
+  active boolean not null default true,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.services enable row level security;
+drop policy if exists "Public can view active services" on public.services;
+create policy "Public can view active services" on public.services
+for select to anon, authenticated using (active = true or public.is_nexora_admin());
+drop policy if exists "Admins manage services" on public.services;
+create policy "Admins manage services" on public.services
+for all to authenticated using (public.is_nexora_admin()) with check (public.is_nexora_admin());
 
-create policy "Nexora admins can delete requests"
-on public.contact_requests for delete
-to authenticated
-using (public.is_nexora_admin());
+create table if not exists public.projects (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  category text not null default 'Websites',
+  description text not null,
+  active boolean not null default true,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.projects enable row level security;
+drop policy if exists "Public can view active projects" on public.projects;
+create policy "Public can view active projects" on public.projects
+for select to anon, authenticated using (active = true or public.is_nexora_admin());
+drop policy if exists "Admins manage projects" on public.projects;
+create policy "Admins manage projects" on public.projects
+for all to authenticated using (public.is_nexora_admin()) with check (public.is_nexora_admin());
 
--- CONFIGURAÇÃO DO PRIMEIRO ADMINISTRADOR:
--- 1. Crie o utilizador em Supabase > Authentication > Users.
--- 2. Copie o UUID do utilizador e execute:
+-- Inserir administrador inicial:
+-- 1) Criar utilizador em Supabase > Authentication > Users.
+-- 2) Copiar o UUID e executar:
 -- insert into public.admin_users (user_id) values ('UUID-DO-UTILIZADOR');
---
--- Nunca coloque a chave service_role no frontend.
+-- Nunca colocar a chave service_role no frontend.
