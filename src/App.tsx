@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, Menu, X, Code2, ShoppingCart, Smartphone, Layers3, Megaphone, Palette, Headset, Mail, MapPin, Phone, Send, Sparkles, Monitor, ShieldCheck, Zap, Users, BriefcaseBusiness, LayoutDashboard, LogOut, LockKeyhole } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Menu, X, Code2, ShoppingCart, Smartphone, Layers3, Megaphone, Palette, Headset, Mail, MapPin, Phone, Send, Sparkles, Monitor, ShieldCheck, Zap, BriefcaseBusiness, LayoutDashboard, LogOut, LockKeyhole } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 
 const services = [
@@ -93,13 +93,14 @@ function AdminDashboard() {
   }
   useEffect(()=>{
     if(!supabase){navigate('/admin');return}
+    const client=supabase
     let active=true
-    supabase.auth.getUser().then(async({data})=>{
+    client.auth.getUser().then(async({data})=>{
       if(!active)return
       if(!data.user){navigate('/admin');return}
-      const {data:admin}=await supabase.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle()
+      const {data:admin}=await client.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle()
       if(!active)return
-      if(!admin){await supabase.auth.signOut();navigate('/admin')}
+      if(!admin){await client.auth.signOut();navigate('/admin')}
       else {setUser(data.user.email||'Administrador');void loadData()}
     })
     return()=>{active=false}
@@ -126,7 +127,7 @@ function AdminDashboard() {
     const payload=kind==='services'
       ? {title:title.trim(),description:description.trim(),active:true,sort_order:editing==='new'?serviceRows.length+1:serviceRows.find(x=>x.id===editing)?.sort_order||1}
       : {title:title.trim(),description:description.trim(),category,active:true,sort_order:editing==='new'?projectRows.length+1:projectRows.find(x=>x.id===editing)?.sort_order||1}
-    const query=editing==='new'?supabase.from(kind).insert(payload):supabase.from(kind).update(payload).eq('id',editing)
+    const query=editing==='new'?supabase.from(kind).insert(payload as any):supabase.from(kind).update(payload as any).eq('id',editing)
     const {error}=await query
     setMessage(error?'Não foi possível guardar. Verifique as permissões e os campos.':'Registo guardado com sucesso.')
     setEditing(null);setTitle('');setDescription('')
