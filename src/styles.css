@@ -8,3 +8,19 @@
 
 /* Admin management */
 .dash-nav{display:grid;gap:7px}.dash-nav button{display:flex;align-items:center;gap:10px;padding:13px;border:0;border-radius:7px;background:transparent;color:#aebbd2;text-align:left;font-size:12px;cursor:pointer}.dash-nav button.selected,.dash-nav button:hover{background:#ffffff14;color:#fff}.admin-message{padding:12px 15px;border-radius:7px;background:#edf2ff;color:#2453bf;font-size:12px}.admin-section-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:20px}.admin-section-head h2{margin:0}.admin-catalog-list{display:grid;gap:10px}.admin-catalog-item{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:17px;border:1px solid #edf0f5;border-radius:8px}.admin-catalog-item p{font-size:12px;color:#778198;margin:7px 0}.admin-catalog-item small{font-size:10px;color:#8a94a8}.admin-item-actions,.admin-form-actions{display:flex;gap:7px;flex-wrap:wrap}.admin-item-actions button,.danger-action{border:1px solid #dfe5ef;background:white;color:#2864f0;border-radius:5px;padding:8px 10px;font-size:10px;cursor:pointer}.admin-item-actions .danger-action,.danger-action{color:#c23b45;border-color:#f0d6d8}.catalog-form{padding:20px;background:#f7f9fc;border:1px solid #e8edf5;border-radius:8px;margin:15px 0 22px}.catalog-form h3{font:700 16px Manrope;margin:0 0 16px}.catalog-form label{display:block;font-size:11px;font-weight:700;margin:12px 0}.catalog-form input,.catalog-form textarea,.catalog-form select,.requests-table select{display:block;width:100%;max-width:520px;padding:10px;border:1px solid #dfe5ef;border-radius:5px;background:#fff;margin-top:6px;font-size:12px}.request-message{display:inline-block;max-width:260px;white-space:normal;color:#778198;margin-top:5px}@media(max-width:700px){.admin-catalog-item{align-items:flex-start;flex-direction:column}.admin-section-head{align-items:flex-start}.dash-nav{display:flex;overflow:auto}.dash-nav button{white-space:nowrap;padding:9px}.dash-sidebar{align-items:flex-start;flex-wrap:wrap}.dash-logout{margin-left:auto}.dash-main{padding:20px 14px}}
+
+
+/* Nexora PRD refinements */
+.metrics-band{background:#f7f9fd;padding:28px 0 20px;border-bottom:1px solid #e9edf5}
+.metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.metrics-grid>div{display:grid;gap:7px;padding:8px 18px;border-left:2px solid #2864f0}
+.metrics-grid b{font:800 25px Manrope;color:#101b36;letter-spacing:-.7px}
+.metrics-grid span{font-size:9px;letter-spacing:1.6px;font-weight:800;color:#8993a5}
+.metrics-band>.demo-note{text-align:center;margin:18px 0 0;font-size:9px}
+.mission-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:35px}
+.mission-grid article{padding:28px;border:1px solid #e8edf5;border-radius:10px;background:#fff}
+.mission-grid h3{font:800 22px Manrope;color:#101b36;margin:13px 0}
+.mission-grid p{font-size:13px;color:#758198;line-height:1.8}
+.team-role{display:block;font-size:10px;color:#2864f0;margin-top:8px}
+.team-specialty{display:block;color:#8b95a8;font-size:10px;margin-top:13px;letter-spacing:.3px}
+@media(max-width:700px){.metrics-grid{grid-template-columns:1fr 1fr;gap:15px}.metrics-grid>div{padding:8px 10px}.metrics-grid b{font-size:20px}.mission-grid{grid-template-columns:1fr}}
