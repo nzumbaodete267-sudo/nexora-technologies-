@@ -36,3 +36,5 @@
 .process-grid p{font-size:12px;color:#7b8598;line-height:1.7}
 @media(max-width:700px){.why-grid{grid-template-columns:1fr}.process-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:390px){.process-grid{grid-template-columns:1fr}}
+
+.legal-copy{max-width:820px}.legal-copy h2{font:800 21px Manrope;color:#101b36;margin:30px 0 12px}.legal-copy p{font-size:14px;line-height:1.9;color:#707d94;margin-bottom:15px}.value-grid{grid-template-columns:repeat(3,1fr)}@media(max-width:700px){.value-grid{grid-template-columns:1fr 1fr}}
