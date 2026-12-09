@@ -224,3 +224,21 @@ returns boolean language sql security invoker set search_path=public stable as $
   select exists (select 1 from public.admin_users where user_id=(select auth.uid()));
 $$;
 grant execute on function public.is_nexora_admin() to anon, authenticated;
+
+
+-- Allow the invoker helper to inspect the current user's admin row.
+-- RLS on admin_users still returns no rows to anon and only the user's own row to authenticated.
+grant select on public.admin_users to anon, authenticated;
+
+-- Keep the nine service records in the intended display order.
+update public.services set sort_order = case title
+  when 'Criação de websites' then 1
+  when 'Lojas virtuais' then 2
+  when 'Aplicações móveis' then 3
+  when 'Sistemas de gestão' then 4
+  when 'Marketing digital' then 5
+  when 'Design gráfico e identidade visual' then 6
+  when 'Gestão de redes sociais' then 7
+  when 'Manutenção e suporte informático' then 8
+  when 'Consultoria tecnológica' then 9
+  else sort_order end;
