@@ -42,3 +42,11 @@ Website institucional e painel administrativo da Nexora Technologies (empresa fi
 - A chave publishable/anon pode estar no frontend porque o acesso é limitado pelas políticas RLS.
 - Não activar registo público de utilizadores administrativos. Crie os utilizadores manualmente no Supabase Auth e adicione os UUIDs à tabela `admin_users`.
 - Os contactos e endereço apresentados são fictícios para demonstração.
+
+
+## PRD coverage
+- Nine public service areas and six portfolio concepts clearly marked as demonstrative.
+- Team directory with fictional demonstration profiles.
+- Quote requests saved to `quote_requests` and managed from the admin dashboard.
+- Supporting database tables: `team_members`, `contact_messages`, `site_settings` and `activity_logs`.
+- Supabase project connection uses the publishable browser key; row-level security remains enabled.
